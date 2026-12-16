@@ -1,0 +1,45 @@
+NOTICE & THIRD-PARTY DATA ATTRIBUTION
+=====================================
+
+1. Software Licence
+-------------------
+The Python and SQL source code in `overture-uk-solar-rooftops` is licensed
+under the MIT License (see `LICENSE`).
+
+2. Overture Maps Foundation Data Attribution (ODbL & CDLA-Permissive-2.0)
+-------------------------------------------------------------------------
+This toolkit queries Overture Maps Foundation `buildings` theme datasets
+(https://overturemaps.org/, https://docs.overturemaps.org/).
+
+When querying or redistributing Overture Maps `buildings` data, you must comply
+with Overture Maps data licensing:
+- Overture Maps `buildings` theme incorporates data derived from OpenStreetMap
+  (licensed under the Open Database License — ODbL 1.0,
+  https://opendatacommons.org/licenses/odbl/1-0/; © OpenStreetMap contributors)
+  and open building footprint sources released under CDLA-Permissive-2.0
+  (https://cdla.dev/permissive-2-0/).
+- See Overture Maps' official attribution guide:
+  https://docs.overturemaps.org/attribution/
+
+The bundled offline test fixtures (`sample_data/uk_overture_buildings_sample.*`)
+are synthetic Overture-schema footprints authored solely for deterministic unit
+testing and contain zero third-party scraped installer lists, zero Ordnance
+Survey PAF address data, and zero DNO substation datasets.
+
+3. UK Open Government Licence v3.0 (Crown Copyright)
+----------------------------------------------------
+Contains public sector information licensed under the Open Government Licence v3.0
+(https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/):
+
+- UK grid electricity greenhouse gas conversion factor (`0.131 kg CO2e/kWh`):
+  Department for Energy Security and Net Zero (DESNZ), UK Government GHG
+  Conversion Factors for Company Reporting 2026 (published June 2026).
+
+4. Disclaimer
+-------------
+All solar capacity, yield, financial, and carbon outputs are indicative
+estimates only — not a formal quote, structural survey, live grid capacity
+check, connection offer, valuation, or financial, tax, or legal advice.
+SolarGridCheck (https://solargridcheck.co.uk/) is an independent online
+preliminary screen and reference tool; it is not a solar developer, installer,
+land agent, or regulated adviser.

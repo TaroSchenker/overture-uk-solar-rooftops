@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "overture-uk-solar-rooftops"
+version = "1.0.0"
+description = "DuckDB + Python toolkit and SQL guide for screening UK rooftop solar PV potential from Overture Maps buildings footprints with DESNZ 2026 carbon-offset estimates."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+  { name = "Taro Schenker", email = "contact@solargridcheck.co.uk" },
+]
+keywords = [
+  "overture-maps",
+  "duckdb",
+  "geoparquet",
+  "solar",
+  "rooftop-pv",
+  "uk",
+  "buildings",
+  "geospatial",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: GIS",
+]
+dependencies = [
+  "duckdb>=1.1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+]
+
+[project.scripts]
+overture-uk-solar = "overture_uk_solar_rooftops.cli:main"
+
+[project.urls]
+Homepage = "https://solargridcheck.co.uk/developers"
+Documentation = "https://solargridcheck.co.uk/developers"
+Repository = "https://github.com/TaroSchenker/overture-uk-solar-rooftops"
+"Main Site" = "https://solargridcheck.co.uk/"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+overture_uk_solar_rooftops = ["sample_data/*.geojson", "sample_data/*.parquet"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,341 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "uk-sw-bristol-warehouse-01",
+      "properties": {
+        "id": "uk-sw-bristol-warehouse-01",
+        "class": "industrial",
+        "subtype": "industrial",
+        "height": 9.5,
+        "num_floors": 1,
+        "roof_shape": "flat",
+        "roof_orientation": null,
+        "roof_direction": null,
+        "footprint_area_m2": 1000.0
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -2.5881881,
+              51.4543876
+            ],
+            [
+              -2.5876119,
+              51.4543876
+            ],
+            [
+              -2.5876119,
+              51.4546124
+            ],
+            [
+              -2.5881881,
+              51.4546124
+            ],
+            [
+              -2.5881881,
+              51.4543876
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "uk-sw-exeter-house-02",
+      "properties": {
+        "id": "uk-sw-exeter-house-02",
+        "class": "residential",
+        "subtype": "residential",
+        "height": 7.8,
+        "num_floors": 2,
+        "roof_shape": "gabled",
+        "roof_orientation": "along",
+        "roof_direction": null,
+        "footprint_area_m2": 96.0
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -3.5339851,
+              50.718364
+            ],
+            [
+              -3.5338149,
+              50.718364
+            ],
+            [
+              -3.5338149,
+              50.718436
+            ],
+            [
+              -3.5339851,
+              50.718436
+            ],
+            [
+              -3.5339851,
+              50.718364
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "uk-lon-wandsworth-terrace-03",
+      "properties": {
+        "id": "uk-lon-wandsworth-terrace-03",
+        "class": "residential",
+        "subtype": "residential",
+        "height": 8.5,
+        "num_floors": 2,
+        "roof_shape": "gabled",
+        "roof_orientation": "along",
+        "roof_direction": 180.0,
+        "footprint_area_m2": 65.0
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.191072,
+              51.4566708
+            ],
+            [
+              -0.190928,
+              51.4566708
+            ],
+            [
+              -0.190928,
+              51.4567292
+            ],
+            [
+              -0.191072,
+              51.4567292
+            ],
+            [
+              -0.191072,
+              51.4566708
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "uk-lon-southwark-school-04",
+      "properties": {
+        "id": "uk-lon-southwark-school-04",
+        "class": "educational",
+        "subtype": "education",
+        "height": 10.2,
+        "num_floors": 2,
+        "roof_shape": "skillion",
+        "roof_orientation": null,
+        "roof_direction": 175.0,
+        "footprint_area_m2": 392.0
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.0951923,
+              51.5009264
+            ],
+            [
+              -0.0947901,
+              51.5009483
+            ],
+            [
+              -0.0948077,
+              51.5010736
+            ],
+            [
+              -0.0952099,
+              51.5010517
+            ],
+            [
+              -0.0951923,
+              51.5009264
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "uk-nw-manchester-semi-05",
+      "properties": {
+        "id": "uk-nw-manchester-semi-05",
+        "class": "residential",
+        "subtype": "residential",
+        "height": 7.5,
+        "num_floors": 2,
+        "roof_shape": "gabled",
+        "roof_orientation": "along",
+        "roof_direction": null,
+        "footprint_area_m2": 80.5
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -2.2426528,
+              53.4807483
+            ],
+            [
+              -2.2425472,
+              53.4807483
+            ],
+            [
+              -2.2425472,
+              53.4808517
+            ],
+            [
+              -2.2426528,
+              53.4808517
+            ],
+            [
+              -2.2426528,
+              53.4807483
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "uk-scot-edinburgh-hipped-06",
+      "properties": {
+        "id": "uk-scot-edinburgh-hipped-06",
+        "class": "residential",
+        "subtype": "residential",
+        "height": 8.0,
+        "num_floors": 2,
+        "roof_shape": "hipped",
+        "roof_orientation": "across",
+        "roof_direction": null,
+        "footprint_area_m2": 126.0
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -3.1884122,
+              55.9532596
+            ],
+            [
+              -3.1881878,
+              55.9532596
+            ],
+            [
+              -3.1881878,
+              55.9533404
+            ],
+            [
+              -3.1884122,
+              55.9533404
+            ],
+            [
+              -3.1884122,
+              55.9532596
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "uk-se-brighton-office-07",
+      "properties": {
+        "id": "uk-se-brighton-office-07",
+        "class": "commercial",
+        "subtype": "commercial",
+        "height": 12.0,
+        "num_floors": 3,
+        "roof_shape": "flat",
+        "roof_orientation": null,
+        "roof_direction": null,
+        "footprint_area_m2": 432.0
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.1373316,
+              50.8223939
+            ],
+            [
+              -0.1370022,
+              50.8224498
+            ],
+            [
+              -0.1370684,
+              50.8226061
+            ],
+            [
+              -0.1373978,
+              50.8225502
+            ],
+            [
+              -0.1373316,
+              50.8223939
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "uk-sw-exeter-shed-08",
+      "properties": {
+        "id": "uk-sw-exeter-shed-08",
+        "class": "outbuilding",
+        "subtype": "outbuilding",
+        "height": 2.4,
+        "num_floors": 1,
+        "roof_shape": "flat",
+        "roof_orientation": null,
+        "roof_direction": null,
+        "footprint_area_m2": 12.0
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -3.5320284,
+              50.7189865
+            ],
+            [
+              -3.5319716,
+              50.7189865
+            ],
+            [
+              -3.5319716,
+              50.7190135
+            ],
+            [
+              -3.5320284,
+              50.7190135
+            ],
+            [
+              -3.5320284,
+              50.7189865
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
