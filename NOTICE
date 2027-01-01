@@ -34,6 +34,9 @@ Contains public sector information licensed under the Open Government Licence v3
 - UK grid electricity greenhouse gas conversion factor (`0.131 kg CO2e/kWh`):
   Department for Energy Security and Net Zero (DESNZ), UK Government GHG
   Conversion Factors for Company Reporting 2026 (published June 2026).
+- Electricity price cap rates for Great Britain (October 2026 to March 2027) and
+  the average Smart Export Guarantee payment (April 2025 to March 2026):
+  Office of Gas and Electricity Markets (Ofgem).
 
 4. Disclaimer
 -------------

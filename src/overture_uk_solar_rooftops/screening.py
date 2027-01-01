@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
@@ -10,13 +11,14 @@ import duckdb
 
 from .model import (
     CO2_KG_PER_KWH,
-    DATA_AS_OF,
     DEFAULT_OVERTURE_RELEASE,
     ESTIMATE_DISCLAIMER,
     OGL_V3_ATTRIBUTION,
     OVERTURE_ATTRIBUTION,
     estimate_rooftop_solar,
     polygon_ring_metrics_wgs84,
+    sum_benefit_gbp,
+    tariff_metadata,
 )
 
 SAMPLE_DATA_DIR = Path(__file__).resolve().parent / "sample_data"
@@ -86,6 +88,7 @@ def screen_parquet(
     parquet_path: str | Path,
     min_area_m2: Optional[float] = None,
     only_viable: bool = False,
+    now: Optional[datetime] = None,
 ) -> Dict[str, Any]:
     """Screen an Overture-schema Parquet file using DuckDB (100% offline compatible).
 
@@ -149,6 +152,7 @@ def screen_parquet(
                 roof_direction=float(rdir) if rdir is not None else None,
                 roof_orientation=rorient,
                 building_class=bclass,
+                now=now,
             )
             if only_viable and not item["viable"]:
                 continue
@@ -213,7 +217,7 @@ def screen_parquet(
                 "total_usable_kwp": float(r[4]),
                 "total_annual_yield_kwh": float(r[5]),
                 "total_co2_saved_kg": float(r[6]),
-                "total_annual_benefit_gbp": float(r[7]),
+                "total_annual_benefit_gbp": None if r[7] is None else float(r[7]),
             }
             for r in regional_rows
         ]
@@ -225,8 +229,7 @@ def screen_parquet(
               COALESCE(SUM(CASE WHEN viable THEN 1 ELSE 0 END), 0),
               COALESCE(ROUND(SUM(CASE WHEN viable THEN usable_kwp ELSE 0 END), 2), 0.0),
               COALESCE(ROUND(SUM(annual_yield_kwh), 1), 0.0),
-              COALESCE(ROUND(SUM(co2_saved_kg), 1), 0.0),
-              COALESCE(ROUND(SUM(estimated_annual_benefit_gbp), 2), 0.0)
+              COALESCE(ROUND(SUM(co2_saved_kg), 1), 0.0)
             FROM screened_buildings
             """
         ).fetchone()
@@ -241,13 +244,13 @@ def screen_parquet(
             "total_usable_kwp": float(totals_row[2]),
             "total_annual_yield_kwh": float(totals_row[3]),
             "total_co2_saved_kg": float(totals_row[4]),
-            "total_annual_benefit_gbp": float(totals_row[5]),
+            "total_annual_benefit_gbp": sum_benefit_gbp(screened),
         },
         "regional_summary": regional_summary,
         "buildings": screened,
         "metadata": {
             "co2_kg_per_kwh": CO2_KG_PER_KWH,
-            "dataAsOf": DATA_AS_OF,
+            **tariff_metadata(screened, now),
             "overtureAttribution": OVERTURE_ATTRIBUTION,
             "oglAttribution": OGL_V3_ATTRIBUTION,
             "disclaimer": ESTIMATE_DISCLAIMER,
@@ -260,6 +263,7 @@ def screen_geojson(
     geojson_path: str | Path,
     min_area_m2: Optional[float] = None,
     only_viable: bool = False,
+    now: Optional[datetime] = None,
 ) -> Dict[str, Any]:
     """Screen a GeoJSON FeatureCollection of Overture-schema UK building footprints."""
     path = Path(geojson_path).resolve()
@@ -285,6 +289,7 @@ def screen_geojson(
             roof_direction=props.get("roof_direction"),
             roof_orientation=props.get("roof_orientation"),
             building_class=props.get("class"),
+            now=now,
         )
         if only_viable and not item["viable"]:
             continue
@@ -299,12 +304,12 @@ def screen_geojson(
             "total_usable_kwp": round(sum(b["usable_kwp"] for b in viable_items), 2),
             "total_annual_yield_kwh": round(sum(b["annual_yield_kwh"] for b in screened), 1),
             "total_co2_saved_kg": round(sum(b["co2_saved_kg"] for b in screened), 1),
-            "total_annual_benefit_gbp": round(sum(b["estimated_annual_benefit_gbp"] for b in screened), 2),
+            "total_annual_benefit_gbp": sum_benefit_gbp(screened),
         },
         "buildings": screened,
         "metadata": {
             "co2_kg_per_kwh": CO2_KG_PER_KWH,
-            "dataAsOf": DATA_AS_OF,
+            **tariff_metadata(screened, now),
             "overtureAttribution": OVERTURE_ATTRIBUTION,
             "oglAttribution": OGL_V3_ATTRIBUTION,
             "disclaimer": ESTIMATE_DISCLAIMER,
@@ -313,6 +318,6 @@ def screen_geojson(
     }
 
 
-def screen_sample(only_viable: bool = False) -> Dict[str, Any]:
+def screen_sample(only_viable: bool = False, now: Optional[datetime] = None) -> Dict[str, Any]:
     """Run the DuckDB screening pipeline against the bundled offline UK Overture fixture."""
-    return screen_parquet(SAMPLE_PARQUET_PATH, only_viable=only_viable)
+    return screen_parquet(SAMPLE_PARQUET_PATH, only_viable=only_viable, now=now)

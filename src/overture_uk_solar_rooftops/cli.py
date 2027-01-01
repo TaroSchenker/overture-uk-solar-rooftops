@@ -19,11 +19,16 @@ from .screening import (
 
 def _format_table(result: dict) -> str:
     totals = result["totals"]
+    meta = result["metadata"]
+    benefit = totals["total_annual_benefit_gbp"]
+    benefit_text = "n/a" if benefit is None else f"£{benefit:,.2f}"
+    if benefit is not None and meta["buildingsWithoutBenefit"]:
+        benefit_text += f" ({meta['buildingsWithoutBenefit']} buildings have no money figure)"
     lines = [
         f"Source: {result['source']}",
         f"Screened: {totals['buildings_screened']} buildings | Viable rooftops: {totals['viable_rooftops']}",
         f"Usable capacity: {totals['total_usable_kwp']:.2f} kWp | Annual yield: {totals['total_annual_yield_kwh']:,.1f} kWh/yr",
-        f"DESNZ 2026 CO2e offset: {totals['total_co2_saved_kg']:,.1f} kg/yr | Est. annual benefit: £{totals['total_annual_benefit_gbp']:,.2f}",
+        f"DESNZ 2026 CO2e offset: {totals['total_co2_saved_kg']:,.1f} kg/yr | Est. annual benefit: {benefit_text}",
         "",
         f"{'ID':<30} {'Region':<16} {'Shape':<9} {'Area m2':>8} {'kWp':>6} {'kWh/yr':>9} {'CO2 kg':>8} {'Seg':<10}",
         "-" * 102,
@@ -35,7 +40,12 @@ def _format_table(result: dict) -> str:
             f"{b['annual_yield_kwh']:>9.1f} {b['co2_saved_kg']:>8.1f} {b['segment']:<10}"
         )
     lines.append("")
-    lines.append(result["metadata"]["disclaimer"])
+    lines.extend(meta["benefitUnavailableReasons"])
+    if "importTariff" in meta["dataAsOf"]:
+        lines.append(f"{meta['dataAsOf']['importTariff']}; {meta['dataAsOf']['exportTariff']}.")
+    credits = [meta["oglAttribution"]] + [s["statement"] for s in meta["attribution"].get("tariffSources", [])]
+    lines.append(" ".join(credits))
+    lines.append(meta["disclaimer"])
     return "\n".join(lines)
 
 

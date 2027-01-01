@@ -9,7 +9,18 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Sequence, Tuple
+from datetime import datetime
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+from .tariffs import (
+    NI_FINANCIALS_UNAVAILABLE,
+    SEG_AVERAGE_EXPORT_RATE,
+    SEG_EXPORT_LABEL,
+    TARIFF_PERIOD_UNAVAILABLE,
+    import_cap_at,
+    import_tariff_label,
+    source_attribution,
+)
 
 DEFAULT_OVERTURE_RELEASE: str = "2026-11-18.0"
 
@@ -35,8 +46,8 @@ DATA_AS_OF: Dict[str, str] = {
     "overtureRelease": f"Overture Maps {DEFAULT_OVERTURE_RELEASE} (schema v2.0.0)",
     "regionalYields": "SolarGridCheck conservative UK regional benchmark yields (compared with PVGIS 5.3 on 11 December 2026)",
     "carbonFactor": "DESNZ GHG conversion factors 2026: 0.131 kg CO2e/kWh (published June 2026, UK OGL v3.0)",
-    "importTariff": "Ofgem price cap Oct-Dec 2026: 26.32p/kWh domestic; 25p/kWh commercial benchmark",
-    "exportTariff": "SEG export 12p/kWh domestic (March 2026); 5p/kWh commercial benchmark",
+    "exportTariff": f"Domestic: {SEG_EXPORT_LABEL}",
+    "commercialTariff": "25p/kWh import and 5p/kWh export: SolarGridCheck's own assumptions",
 }
 
 # DESNZ 2026 UK grid electricity carbon factor (kg CO2e/kWh, UK OGL v3.0)
@@ -61,9 +72,7 @@ ROOF_SHAPE_ASSUMPTIONS: Dict[str, Tuple[float, float]] = {
     "default": (0.35, 35.0),
 }
 
-# Tariff constants matching SolarGridCheck /api/mcp v1.0.1
-DOMESTIC_IMPORT_RATE_GBP: float = 0.2632
-DOMESTIC_EXPORT_RATE_GBP: float = 0.12
+# Self-consumption shares and commercial rates matching SolarGridCheck /api/mcp
 DOMESTIC_SELF_USE_SHARE: float = 0.35
 COMMERCIAL_THRESHOLD_KWP: float = 15.0
 COMMERCIAL_IMPORT_RATE_GBP: float = 0.25
@@ -155,14 +164,16 @@ def nearest_uk_region(lon: float, lat: float) -> UkRegionBenchmark:
     # Dedicated Greater London bounding check so London rooftops resolve to London (950)
     if -0.52 <= lon <= 0.34 and 51.28 <= lat <= 51.70:
         return REGION_BY_NAME["London"]
-    # Dedicated Northern Ireland bounding check
-    if -8.2 <= lon <= -5.4 and 54.0 <= lat <= 55.4:
+    # Northern Ireland: a box whose north-east corner is cut off, which keeps Kintyre and Galloway in Scotland
+    if -8.2 <= lon <= min(-5.4, -5.4 - (lat - 54.75) * 1.2) and 54.0 <= lat <= 55.35:
         return REGION_BY_NAME["Northern Ireland"]
 
     cos_lat = math.cos(math.radians(lat))
     best = UK_REGION_BENCHMARKS[0]
     best_dist = float("inf")
     for reg in UK_REGION_BENCHMARKS:
+        if reg.slug == "northern-ireland":
+            continue
         dx = (lon - reg.centroid_lon) * cos_lat
         dy = lat - reg.centroid_lat
         d2 = dx * dx + dy * dy
@@ -267,8 +278,13 @@ def estimate_rooftop_solar(
     roof_orientation: Optional[str] = None,
     building_class: Optional[str] = None,
     region_override: Optional[str] = None,
+    now: Optional[datetime] = None,
 ) -> Dict[str, object]:
-    """Compute indicative rooftop PV capacity, annual yield, benefit (GBP), and CO2e offset."""
+    """Compute indicative rooftop PV capacity, annual yield, benefit (GBP), and CO2e offset.
+
+    Domestic benefit uses the Ofgem price cap for `now` (default: today). The benefit is None for
+    Northern Ireland and, for domestic roofs, on a date with no bundled cap rate.
+    """
     usable_fraction, tilt_deg, eff_azimuth = resolve_roof_solar_parameters(
         roof_shape=roof_shape,
         roof_direction=roof_direction,
@@ -291,8 +307,10 @@ def estimate_rooftop_solar(
     co2_saved_kg = round(annual_kwh * CO2_KG_PER_KWH, 1)
 
     is_commercial = usable_kwp >= COMMERCIAL_THRESHOLD_KWP
-    import_rate = COMMERCIAL_IMPORT_RATE_GBP if is_commercial else DOMESTIC_IMPORT_RATE_GBP
-    export_rate = COMMERCIAL_EXPORT_RATE_GBP if is_commercial else DOMESTIC_EXPORT_RATE_GBP
+    cap = import_cap_at(now)
+    has_money = region.slug != "northern-ireland" and (is_commercial or cap is not None)
+    import_rate = COMMERCIAL_IMPORT_RATE_GBP if is_commercial else cap.gbp_per_kwh if cap else 0.0
+    export_rate = COMMERCIAL_EXPORT_RATE_GBP if is_commercial else SEG_AVERAGE_EXPORT_RATE
     self_use = COMMERCIAL_SELF_USE_SHARE if is_commercial else DOMESTIC_SELF_USE_SHARE
 
     bill_savings = annual_kwh * self_use * import_rate
@@ -316,6 +334,28 @@ def estimate_rooftop_solar(
         "annual_yield_kwh": annual_kwh,
         "co2_saved_kg": co2_saved_kg,
         "segment": "commercial" if is_commercial else "domestic",
-        "estimated_annual_benefit_gbp": total_benefit_gbp,
+        "estimated_annual_benefit_gbp": total_benefit_gbp if has_money else None,
         "viable": viable,
     }
+
+
+def tariff_metadata(buildings: Sequence[Dict[str, Any]], now: Optional[datetime] = None) -> Dict[str, Any]:
+    """dataAsOf, credits and the reasons for missing money figures, for a screened set of buildings."""
+    cap = import_cap_at(now)
+    reasons: List[str] = []
+    if any(b["region_slug"] == "northern-ireland" for b in buildings):
+        reasons.append(NI_FINANCIALS_UNAVAILABLE["message"])
+    if cap is None and any(b["segment"] == "domestic" and b["region_slug"] != "northern-ireland" for b in buildings):
+        reasons.append(TARIFF_PERIOD_UNAVAILABLE["message"])
+    return {
+        "dataAsOf": {**DATA_AS_OF, **({"importTariff": import_tariff_label(cap)} if cap else {})},
+        "attribution": source_attribution(cap=cap is not None, seg=cap is not None),
+        "buildingsWithoutBenefit": sum(b["estimated_annual_benefit_gbp"] is None for b in buildings),
+        "benefitUnavailableReasons": reasons,
+    }
+
+
+def sum_benefit_gbp(buildings: Sequence[Dict[str, Any]]) -> Optional[float]:
+    """Total of the buildings that have a benefit, or None when there are buildings and none has one."""
+    priced = [b["estimated_annual_benefit_gbp"] for b in buildings if b["estimated_annual_benefit_gbp"] is not None]
+    return round(sum(priced), 2) if priced or not buildings else None
